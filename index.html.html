@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบแก้ตัว Direct & Indirect Speech (M.4)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFB347; /* Pastel Orange */
+            --secondary: #FFCC99; /* Peach */
+            --bg: #FFF5E6; /* Cream */
+            --text: #5D4037; /* Dark Brown */
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(255, 179, 71, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; }
+        h2 { margin: 5px 0 0; font-size: 1rem; font-weight: 400; }
+
+        .content { padding: 30px; }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            box-sizing: border-box;
+            outline: none;
+        }
+        input:focus { border-color: var(--primary); }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-col {
+            flex: 1;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+            font-family: 'Prompt', sans-serif;
+            margin-top: 10px;
+        }
+        .btn:hover { background-color: #ff9f2a; }
+
+        .question-card {
+            background-color: #fffbf5;
+            border: 1px solid var(--secondary);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .q-text { font-weight: 600; margin-bottom: 10px; }
+        
+        #examSection, #resultSection, #loading { display: none; }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Midterm Makeup Exam</h1>
+        <h2>Subject: English (Direct & Indirect Speech) | Grade 10</h2>
+    </header>
+
+    <div class="content">
+        <div id="startSection">
+            <h3 style="text-align: center; color: var(--primary);">กรอกข้อมูลผู้เข้าสอบ</h3>
+            
+            <div class="form-row">
+                <div class="form-col input-group">
+                    <label>ชื่อ (First Name):</label>
+                    <input type="text" id="firstName" placeholder="ชื่อจริง">
+                </div>
+                <div class="form-col input-group">
+                    <label>นามสกุล (Last Name):</label>
+                    <input type="text" id="lastName" placeholder="นามสกุล">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col input-group">
+                    <label>ชั้น/ห้อง (Class):</label>
+                    <input type="text" id="classRoom" placeholder="เช่น 4/1">
+                </div>
+                <div class="form-col input-group">
+                    <label>เลขที่ (No.):</label>
+                    <input type="number" id="studentNumber" placeholder="เลขที่">
+                </div>
+            </div>
+
+            <p style="color: red; font-size: 0.9rem; text-align: center;">* กรุณากรอกข้อมูลให้ครบทุกช่องก่อนเริ่มทำ</p>
+            <button class="btn" onclick="startExam()">เริ่มทำข้อสอบ (Start)</button>
+        </div>
+
+        <form id="examForm">
+            <div id="examSection">
+                <p><strong>คำชี้แจง:</strong> จงเปลี่ยนประโยคต่อไปนี้ให้เป็น Indirect Speech ที่ถูกต้อง (พิมพ์คำตอบลงในช่องว่าง)</p>
+                <hr style="border: 1px dashed var(--secondary); margin-bottom: 20px;">
+                
+                <div id="questionsContainer"></div>
+
+                <button type="submit" class="btn">ส่งข้อสอบ (Submit)</button>
+            </div>
+        </form>
+
+        <div id="loading" style="text-align: center;">
+            <div class="loader"></div>
+            <p>กำลังตรวจคำตอบและบันทึกคะแนน...</p>
+        </div>
+
+        <div id="resultSection" style="text-align: center;">
+            <h2 style="color: var(--primary); font-size: 2rem;">บันทึกสำเร็จ!</h2>
+            <p>ระบบได้บันทึกคะแนนของคุณเรียบร้อยแล้ว</p>
+            <p style="font-size: 1.2rem;">คะแนนที่ได้: <strong id="scoreDisplay" style="color: var(--text);"></strong> / 20</p>
+            <p style="font-size: 0.8rem; color: gray;">(กรุณาแคปหน้าจอนี้ไว้เป็นหลักฐาน)</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Data Configuration ---
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxr1o4ia9TlELuDm-sOhJZ3zSaiAm_2Sv6Ms2RT0wPvmXgmnso3Id2uoLDTfxvsdgzL/exec'; // <<<< ใส่ URL เดิมของคุณตรงนี้
+
+    const questions = [
+        // Part 1: Statements
+        { q: '1. She said, "I like ice cream."', a: ["she said that she liked ice cream", "she said she liked ice cream"] },
+        { q: '2. John said, "I am reading a book."', a: ["john said that he was reading a book", "john said he was reading a book"] },
+        { q: '3. They said, "We have finished our homework."', a: ["they said that they had finished their homework", "they said they had finished their homework"] },
+        { q: '4. He said, "I will call you later."', a: ["he said that he would call me later", "he said he would call me later"] },
+        { q: '5. Mary said, "I can swim very well."', a: ["mary said that she could swim very well", "mary said she could swim very well"] },
+        { q: '6. Tom said, "I visited London last year."', a: ["tom said that he had visited london the previous year", "tom said he had visited london the previous year"] },
+        { q: '7. Mom said, "It may rain today."', a: ["mom said that it might rain that day", "mom said it might rain that day"] },
+        { q: '8. She said, "I must go now."', a: ["she said that she had to go then", "she said she had to go then"] },
+        { q: '9. He said, "I want to be a doctor."', a: ["he said that he wanted to be a doctor", "he said he wanted to be a doctor"] },
+        { q: '10. The teacher said, "The exam is difficult."', a: ["the teacher said that the exam was difficult", "the teacher said the exam was difficult"] },
+        
+        // Part 2: Yes/No
+        { q: '11. He asked me, "Are you happy?"', a: ["he asked me if i was happy", "he asked me whether i was happy"] },
+        { q: '12. She asked, "Do you like coffee?"', a: ["she asked if i liked coffee", "she asked whether i liked coffee"] },
+        { q: '13. Tom asked, "Can you help me?"', a: ["tom asked if i could help him", "tom asked whether i could help him"] },
+        { q: '14. They asked, "Have you seen the movie?"', a: ["they asked if i had seen the movie", "they asked whether i had seen the movie"] },
+        { q: '15. Mom asked, "Will you come home early?"', a: ["mom asked if i would come home early", "mom asked whether i would come home early"] },
+
+        // Part 3: Wh- Questions
+        { q: '16. He asked, "Where do you live?"', a: ["he asked where i lived"] },
+        { q: '17. She asked, "What are you doing?"', a: ["she asked what i was doing"] },
+        { q: '18. Tom asked, "Why is she crying?"', a: ["tom asked why she was crying"] },
+        { q: '19. They asked, "Who did you meet?"', a: ["they asked who i had met"] },
+        { q: '20. He asked, "When will the train arrive?"', a: ["he asked when the train would arrive"] }
+    ];
+
+    // --- Logic ---
+    function startExam() {
+        // รับค่า 4 ช่อง
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const classRoom = document.getElementById('classRoom').value.trim();
+        const studentNumber = document.getElementById('studentNumber').value.trim();
+
+        // ตรวจสอบว่ากรอกครบไหม
+        if (!firstName || !lastName || !classRoom || !studentNumber) {
+            alert('กรุณากรอกข้อมูล ชื่อ, นามสกุล, ห้อง และเลขที่ ให้ครบถ้วน');
+            return;
+        }
+
+        const container = document.getElementById('questionsContainer');
+        questions.forEach((item, index) => {
+            const html = `
+                <div class="question-card">
+                    <div class="q-text">${item.q}</div>
+                    <input type="text" name="q${index}" placeholder="Type answer..." autocomplete="off">
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+
+        document.getElementById('startSection').style.display = 'none';
+        document.getElementById('examSection').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    // Handle Form Submit
+    const form = document.getElementById('examForm');
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        if(!confirm("ยืนยันการส่งคำตอบ? \nเมื่อส่งแล้วจะไม่สามารถแก้ไขได้")) return;
+
+        let score = 0;
+        const formData = new FormData(form);
+        
+        questions.forEach((item, index) => {
+            const userAnswer = formData.get(`q${index}`).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+            const isCorrect = item.a.some(ans => {
+                const normalizedAns = ans.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+                return userAnswer === normalizedAns;
+            });
+            
+            if (isCorrect) score++;
+        });
+
+        // เตรียมข้อมูลส่ง Google Sheet (เปลี่ยน Key ให้ตรงกับ Header ใน Sheet)
+        const submitData = new FormData();
+        submitData.append('First Name', document.getElementById('firstName').value);
+        submitData.append('Last Name', document.getElementById('lastName').value);
+        submitData.append('Class', document.getElementById('classRoom').value);
+        submitData.append('Number', document.getElementById('studentNumber').value);
+        submitData.append('Score', score);
+        submitData.append('Total Questions', questions.length);
+
+        document.getElementById('examSection').style.display = 'none';
+        document.getElementById('loading').style.display = 'block';
+
+        fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: submitData })
+            .then(response => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'block';
+                document.getElementById('scoreDisplay').innerText = score;
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                alert('เกิดข้อผิดพลาดในการบันทึก กรุณาแจ้งครูผู้สอน');
+                document.getElementById('loading').style.display = 'none';
+            });
+    });
+</script>
+
+</body>
+</html>
